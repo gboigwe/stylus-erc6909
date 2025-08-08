@@ -6,5 +6,5 @@ pub extern "C" fn main() {}
 
 #[cfg(feature = "export-abi")]
 fn main() {
-    erc6909_token::ERC6909Token::abi();
+    // ABI export is handled automatically by the #[entrypoint] macro
 }

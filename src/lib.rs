@@ -3,7 +3,7 @@ extern crate alloc;
 use stylus_sdk::{
     alloy_primitives::{Address, U256},
     prelude::*,
-    evm,
+    stylus_core::log,
 };
 use alloy_sol_types::sol;
 
@@ -55,14 +55,14 @@ impl ERC6909Token {
         let to_balance = self.balances.getter(to).get(token_id);
         self.balances.setter(to).setter(token_id).set(to_balance + amount);
         
-        evm::log(TransferSingle { operator: sender, from, to, id: token_id, amount });
+        log(self.vm(), TransferSingle { operator: sender, from, to, id: token_id, amount });
         true
     }
 
     pub fn approve(&mut self, spender: Address, token_id: U256, amount: U256) -> bool {
         let owner = self.vm().msg_sender();
         self.allowances.setter(owner).setter(spender).setter(token_id).set(amount);
-        evm::log(ApprovalSingle { owner, spender, id: token_id, amount });
+        log(self.vm(), ApprovalSingle { owner, spender, id: token_id, amount });
         true
     }
 
@@ -79,7 +79,7 @@ impl ERC6909Token {
         let current_supply = self.total_supplies.get(token_id);
         self.total_supplies.setter(token_id).set(current_supply + amount);
         
-        evm::log(TransferSingle { 
+        log(self.vm(), TransferSingle { 
             operator: self.vm().msg_sender(), 
             from: Address::ZERO, 
             to, 
