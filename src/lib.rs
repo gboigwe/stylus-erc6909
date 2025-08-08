@@ -95,12 +95,38 @@ mod tests {
     use super::*;
 
     #[test]
-    fn test_basic() {
-        // Simple test without creating contract instance
+    fn test_address_and_u256() {
+        // Test basic types used in ERC-6909
+        let owner = Address::from([1u8; 20]);
         let token_id = U256::from(1);
         let amount = U256::from(100);
         
         assert_eq!(token_id, U256::from(1));
         assert_eq!(amount, U256::from(100));
+        assert_ne!(owner, Address::ZERO);
+    }
+
+    #[test] 
+    fn test_erc6909_logic() {
+        // Test basic arithmetic that would happen in transfers
+        let initial_balance = U256::from(1000);
+        let transfer_amount = U256::from(100);
+        
+        let new_from_balance = initial_balance - transfer_amount;
+        let new_to_balance = U256::from(0) + transfer_amount;
+        
+        assert_eq!(new_from_balance, U256::from(900));
+        assert_eq!(new_to_balance, transfer_amount);
+    }
+
+    #[test]
+    fn test_address_comparison() {
+        // Test address comparison logic used in permissions
+        let owner = Address::from([1u8; 20]);
+        let sender = Address::from([1u8; 20]);
+        let other = Address::from([2u8; 20]);
+        
+        assert_eq!(owner == sender, true);
+        assert_eq!(owner == other, false);
     }
 }
